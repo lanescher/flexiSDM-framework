@@ -14,13 +14,24 @@
 ## ---------------------------
 
 # Use correct versions of SpFut packages
-remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-flexiSDM.git",
-                     ref = "1.1.0")
-remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-covariates.git",
-                     ref = "1.0.2")
-remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-processGBIF.git",
-                     ref = "1.0.1")
+# remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-flexiSDM.git",
+#                      ref = "1.1.0")
+# remotes::install_github("rileymummah/SpFut.flexiSDM-dev",
+#                         auth_token = Sys.getenv("GITHUB_PAT"))
+# remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-covariates.git",
+#                      ref = "1.0.2")
+# remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-processGBIF.git",
+#                      ref = "1.0.1")
 
+
+# Load libraries ----
+library(tidyverse)
+library(sf)
+library(nimble)
+library(SpFut.flexiSDM)
+library(SpFut.covariates)
+library(SpFut.processGBIF)
+library(rnaturalearth)
 
 
 start1 <- Sys.time() 
@@ -29,12 +40,9 @@ print(paste0('Beginning 01-flexiSDM script at ', start1))
 
 
 
-# EDIT THIS SECTION ----
-nums.do <- 1
+# EDIT THIS SECTION (this is overwritten when using the HPC) ----
+nums.do <- 2
 block <- "none"
-local <- 1
-a <- 1
-min.visits.incl <- 5
 # ---
 
 
@@ -54,14 +62,6 @@ if (length(args) > 0) {
   }  
 } 
 
-# Load libraries ----
-library(tidyverse)
-library(sf)
-library(nimble)
-library(SpFut.flexiSDM)
-library(SpFut.covariates)
-library(SpFut.processGBIF)
-library(rnaturalearth)
 
 
 # Set up model variables ----
@@ -73,56 +73,56 @@ mods <- full_join(mods, tmp, by = c("number"))
 
 
 # Get variables for model from MVPv1.csv
-number <- mods$number[a]
-sp.code <- mods$sp.code[a]
-model <- mods$model[a]
+number <- mods$number[1]
+sp.code <- mods$sp.code[1]
+model <- mods$model[1]
 
-# if (sp.code == "DMAR") min.visits.incl <- Inf
 
-sp.auto <- mods$sp.auto[a]
-coarse.grid <- mods$coarse.grid[a]
-year.start <- mods$year.start[a]
-year.end <- mods$year.end[a]
-buffer <- mods$buffer[a]
-filter.region <- mods$filter.region[a]
-spat.thin <- mods$spat.thin[a]
-coordunc <- mods$coordunc[a]
-coordunc_na.rm <- mods$coordunc_na.rm[a]
-block.folds <- mods$block.folds[a]
-block.rows <- mods$block.rows[a]
-block.cols <- mods$block.cols[a]
-block.out <- mods$block.out[a]
+sp.auto <- mods$sp.auto[1]
+coarse.grid <- mods$coarse.grid[1]
+year.start <- mods$year.start[1]
+year.end <- mods$year.end[1]
+buffer <- mods$buffer[1]
+filter.region <- mods$filter.region[1]
+spat.thin <- mods$spat.thin[1]
+coordunc <- mods$coordunc[1]
+coordunc_na.rm <- mods$coordunc_na.rm[1]
+block.folds <- mods$block.folds[1]
+block.rows <- mods$block.rows[1]
+block.cols <- mods$block.cols[1]
+block.out <- mods$block.out[1]
 
 if (block.out == "none") {
   blockname <- "full"
 } else {blockname <- block.out}
 
-zero_mean <- mods$zero_mean[a]
-tau <- mods$tau[a]
+zero_mean <- mods$zero_mean[1]
+tau <- mods$tau[1]
+min.visits.incl <- mods$min.visits.incl[1]
 
 
-iter <- mods$iter[a]
-thin <- mods$thin[a]
+iter <- mods$iter[1]
+thin <- mods$thin[1]
 burnin <- floor(iter*0.75)
-region.sub <- mods$region.sub[a]
-lat.hi <- mods$lat.hi[a]
-lat.lo <- mods$lat.lo[a]
-lon.hi <- mods$lon.hi[a]
-lon.lo <- mods$lon.lo[a]
+region.sub <- mods$region.sub[1]
+lat.hi <- mods$lat.hi[1]
+lat.lo <- mods$lat.lo[1]
+lon.hi <- mods$lon.hi[1]
+lon.lo <- mods$lon.lo[1]
 
-project <- mods$project[a]
+project <- mods$project[1]
 if (block.out != "none") {
   project <- 0
 }
 
 # Get covariates from MVPv1.csv
-covs.PO <- unlist(str_split(mods$covs.PO[a], pattern = ", "))
-covs.inat <- unlist(str_split(mods$covs.inat[a], pattern = ", "))
-covs.lin <- unlist(str_split(mods$covs.lin[a], pattern = ", "))
-covs.quad <- unlist(str_split(mods$covs.quad[a], pattern = ", "))
-check.covs <- mods$check.covs[a]
+covs.PO <- unlist(str_split(mods$covs.PO[1], pattern = ", "))
+covs.inat <- unlist(str_split(mods$covs.inat[1], pattern = ", "))
+covs.lin <- unlist(str_split(mods$covs.lin[1], pattern = ", "))
+covs.quad <- unlist(str_split(mods$covs.quad[1], pattern = ", "))
+check.covs <- mods$check.covs[1]
 
-Bprior <- mods$Bprior[a]
+Bprior <- mods$Bprior[1]
 
 covs.z <- c(covs.lin, covs.quad)
 if ("" %in% covs.z) {
