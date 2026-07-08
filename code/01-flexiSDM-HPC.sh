@@ -21,7 +21,7 @@ module load cray-R-spatial
 
 
 ## Set the name of the R script to run, and the directory in which to save outputs
-script=/caldera/hovenweep/projects/usgs/ecosystems/eesc/cscher/iSDM-framework/code/01-flexiSDM.R
+script=/caldera/hovenweep/projects/usgs/ecosystems/eesc/cscher/flexiSDM-framework/code/01-flexiSDM.R
 
 
 # Inputs
