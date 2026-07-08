@@ -1,12 +1,14 @@
 ## ---------------------------
-## Objective: 
+## Objective:
 ##    - Fit NIMBLE model using setup_BLOCK.RData file
-## 
-## Input:
-##    - setup_BLOCK.RData
 ##
-## Output: 
-##    - samples_BLOCK_CHAIN.rds OR samples_BLOCK.rds
+## Input:
+##    - code/model-specs.csv (model settings, selected by num)
+##    - outputs/<num>_<sp.code>_<model>/setup_BLOCK.RData
+##
+## Output:
+##    - outputs/<num>_<sp.code>_<model>/samples_BLOCK.rds (local run) OR samples_BLOCK_CHAIN.rds (HPC run)
+##    - outputs/<num>_<sp.code>_<model>/time2_BLOCK.rds (elapsed run time)
 ##
 ## ---------------------------
 
@@ -14,10 +16,9 @@ start2 <- Sys.time()
 print(paste0('Beginning 02-flexiSDM script at ', start2))
 
 
-# EDIT THIS SECTION ----
+# EDIT THIS SECTION (this is overwritten when using the HPC) ----
 num <- 1
 block <- "none"
-chain <- 1
 local <- 1
 # ---
 
@@ -38,15 +39,14 @@ if (block == 4) {
 
 
 # Load functions and packages
-# suppressMessages(source("code/FXN-nimbleParallel.R"))
 library(SpFut.flexiSDM)
 library(tidyverse)
 
-
+# get model info
 mods <- read.csv("code/model-specs.csv") %>% filter(number %in% num)
-
 sp.code <- mods$sp.code[1]
 model <- mods$model[1]
+
 
 # Set output directory and load setup file
 out.dir = paste0('outputs/',num,'_',sp.code,'_',model,'/')
