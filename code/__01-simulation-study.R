@@ -27,7 +27,7 @@ library(nimble)
 library(tidyverse)
 
 
-# EDIT THIS SECTION (only used when running locally without args) ----
+# EDIT THIS SECTION (this is overwritten when using the HPC) ----
 s <- 4
 # ---
 
@@ -41,7 +41,7 @@ if (length(args) > 0) {
 start1 <- Sys.time()
 print(paste0("Beginning simulation-study.R for species ", s, " at ", start1))
 
-if (!dir.exists("outputs/0_simulation/")) dir.create("outputs/0_simulation/")
+if (!dir.exists("outputs/0_simulation/")) dir.create("outputs/0_simulation/", recursive = T)
 
 # parameters for species
 grid.dim <- 20
