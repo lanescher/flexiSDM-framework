@@ -1,1 +1,7 @@
+
+# Raw GBIF data. Can be downloaded from https://doi.org/10.15468/dl.yk3npj
 data/gbif-raw.csv
+
+
+# covariate data. See documentation for get_flowlines(), get_landcover(), and get_elevation()
+data/USA/*
