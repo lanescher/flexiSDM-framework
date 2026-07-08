@@ -1,23 +1,30 @@
 ## ---------------------------
-## Objective: 
-##    - Imports species and covariate data
+## Objective:
+##    - Builds the study region and covariates (or loads cached versions)
+##    - Loads species data
 ##    - Scales covariates
-##    - Sets up data for NIMBLE
-## 
-## Input:
-##    - functions/FXN-MVPv1.1.R
-##    - code/03-species-models/MVPv1.csv
+##    - Sets up species and covariate data for NIMBLE
 ##
-## Output: 
-##    - setup_BLOCK.RData (saves environment for import to fit model)
+## Input:
+##    - code/model-specs.csv (model settings, selected by nums.do)
+##    - data/00-data-summary-flexiSDM.csv (species data file summary)
+##    - data/data-ready/ (species data files)
+##    - data/covariate-labels.csv (covariate display labels)
+##    - data/gbif-raw.csv (iNat records, for ORM covariate)
+##    - data/USA/ (flowline, landcover, elevation source data)
+##
+## Output:
+##    - outputs/<number>_<sp.code>_<model>/setup_<block.out>.RData (saves environment for import to fit model)
+##    - outputs/<number>_<sp.code>_<model>/ (diagnostic maps and covariate plots)
+##    - data/<number>_<sp.code>_<model>/region.rds, covariates.rds (cached region/covariate data)
 ##
 ## ---------------------------
 
 # Use correct versions of SpFut packages
 # remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-flexiSDM.git",
 #                      ref = "1.1.0")
-# remotes::install_github("rileymummah/SpFut.flexiSDM-dev",
-#                         auth_token = Sys.getenv("GITHUB_PAT"))
+remotes::install_github("rileymummah/SpFut.flexiSDM-dev",
+                        auth_token = Sys.getenv("GITHUB_PAT"))
 # remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-covariates.git",
 #                      ref = "1.0.2")
 # remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-processGBIF.git",
@@ -41,7 +48,7 @@ print(paste0('Beginning 01-flexiSDM script at ', start1))
 
 
 # EDIT THIS SECTION (this is overwritten when using the HPC) ----
-nums.do <- 2
+nums.do <- 1
 block <- "none"
 # ---
 
@@ -123,6 +130,7 @@ covs.quad <- unlist(str_split(mods$covs.quad[1], pattern = ", "))
 check.covs <- mods$check.covs[1]
 
 Bprior <- mods$Bprior[1]
+obsprior <- mods$obsprior[1]
 
 covs.z <- c(covs.lin, covs.quad)
 if ("" %in% covs.z) {
@@ -144,19 +152,26 @@ print(paste0("PROJECTIONS: ", project))
 print(paste0("COVARIATES: ", paste0(c(covs.lin, covs.quad), collapse = ", ")))
 
 
-# Make output folder ----
+# Make folders ----
 out.dir <- paste0("outputs/", number, "_", sp.code, "_", model, "/")
 if (dir.exists(out.dir) == F) {
-  dir.create(out.dir)
+  dir.create(out.dir, recursive = T)
 }
 
 data.dir <- paste0("data/", number, "_", sp.code, "_", model, "/")
 if (dir.exists(data.dir) == F) {
-  dir.create(data.dir)
+  dir.create(data.dir, recursive = T)
 }
 
 
 # Make region ----
+
+# CONUS boundary
+usa <- rnaturalearth::ne_states(country = "United States of America") %>%
+  select(name, geometry) %>%
+  summarize(geometry = st_union(geometry)) %>%
+  st_crop(c(ymin = 20, ymax = 50, xmin = -130, xmax = -60)) %>%
+  st_transform(crs = 3857)
 
 # Generating region requires files that are too big for github, just read it in
 if (file.exists(paste0(data.dir, "region.rds"))) {
@@ -169,20 +184,14 @@ if (file.exists(paste0(data.dir, "region.rds"))) {
   rangelist <- get_range(range.path,
                          range.name,
                          crs = 4326)
-  # USA boundary
-  exclude <- c("Alaska", "Hawaii", "Commonwealth of the Northern Mariana Islands",
-               "American Samoa", "United States Virgin Islands", "Guam", "Puerto Rico")
-  usa <- st_read("../species-futures/data/USA/maps/cb_2018_us_state_500k/cb_2018_us_state_500k.shp") %>%
-    filter((NAME %in% exclude) == F) %>%
-    st_union()
   
   gridstart <- rangelist %>% 
     bind_rows() %>% summarize(geometry = st_union(geometry)) %>%
     st_transform(crs = 3857) %>% st_buffer(buffer)
   
-  # 25sqkm
-  if (sp.code == "DMAR") cellarea <- 10e6
-  if (sp.code == "GPOR") cellarea <- 25e6
+  # set resolution
+  if (sp.code == "DMAR") cellarea <- 10e6 # 10km2
+  if (sp.code == "GPOR") cellarea <- 25e6 # 25km2
   cellsize <- 2 * sqrt(cellarea/((3*sqrt(3)/2))) * sqrt(3)/2
   grid <- st_make_grid(gridstart, cellsize = cellsize, square = F) %>% st_as_sf() %>% rename(geometry = x) %>% mutate(conus.grid.id = 1:nrow(.))
   
@@ -259,42 +268,37 @@ gridkey <- make_gridkey(region, spatblocks, fold.out = block)
 # Species data ----
 
 
-codeKey <- read.csv("data/model-specieslist.csv")
-common <- codeKey %>%
-  filter(DS.code == sp.code) %>%
-  pull(SSAR.common)
-sp.code.all <- codeKey %>%
-  filter(DS.code == sp.code) %>%
-  pull(all.codes)
-sciname <- codeKey %>%
-  filter(DS.code == sp.code) %>%
-  pull(SSAR.scientific)
-
-gen <- stringr::word(sciname, 1)
-
-if (gen %in% c("Acris", "Anaxyrus", "Aquarana", "Ascaphus", 
-               "Craugastor", "Dendrobates", "Dryophytes", "Eleutherodactylus",
-               "Gastrophryne", "Glandirana", "Hyla", "Hypopachus", "Incilius",
-               "Leptodactylus", "Lithobates", "Osteopilus",
-               "Pseudacris", "Rana", "Rhinella", "Rhinophrynus",
-               "Scaphiopus", "Smilisca", "Spea", "Xenopus")) spp.type <- "Frog/Toad"
-if (gen %in% c("Ambystoma", "Amphiuma", "Aneides", "Batrachoseps",
-               "Cryptobranchus", "Desmognathus", "Dicamptodon", 
-               "Ensatina", "Eurycea", "Gyrinophilus", "Hemidactylium",
-               "Hydromantes", "Necturus", "Notophthalmus",
-               "Phaeognathus", "Plethodon", "Pseudobranchus",
-               "Pseudotriton", "Rhyacotriton", "Siren", 
-               "Stereochilus", "Taricha", "Urspelerpes")) spp.type <- "Salamander"
+# codeKey <- read.csv("data/model-specieslist.csv")
+# common <- codeKey %>%
+#   filter(DS.code == sp.code) %>%
+#   pull(SSAR.common)
+# sp.code.all <- codeKey %>%
+#   filter(DS.code == sp.code) %>%
+#   pull(all.codes)
+# sciname <- codeKey %>%
+#   filter(DS.code == sp.code) %>%
+#   pull(SSAR.scientific)
+# 
+# gen <- stringr::word(sciname, 1)
+# 
+# if (gen %in% c("Acris", "Anaxyrus", "Aquarana", "Ascaphus", 
+#                "Craugastor", "Dendrobates", "Dryophytes", "Eleutherodactylus",
+#                "Gastrophryne", "Glandirana", "Hyla", "Hypopachus", "Incilius",
+#                "Leptodactylus", "Lithobates", "Osteopilus",
+#                "Pseudacris", "Rana", "Rhinella", "Rhinophrynus",
+#                "Scaphiopus", "Smilisca", "Spea", "Xenopus")) spp.type <- "Frog/Toad"
+# if (gen %in% c("Ambystoma", "Amphiuma", "Aneides", "Batrachoseps",
+#                "Cryptobranchus", "Desmognathus", "Dicamptodon", 
+#                "Ensatina", "Eurycea", "Gyrinophilus", "Hemidactylium",
+#                "Hydromantes", "Necturus", "Notophthalmus",
+#                "Phaeognathus", "Plethodon", "Pseudobranchus",
+#                "Pseudotriton", "Rhyacotriton", "Siren", 
+#                "Stereochilus", "Taricha", "Urspelerpes")) spp.type <- "Salamander"
 
 
 
 # get all files that have data for that species
-allfiles <- read.csv("data/00-data-summary-flexiSDM.csv")
-
-if (sp.code == "DMAR") allfiles <- filter(allfiles, DMAR == 1)
-if (sp.code == "GPOR") allfiles <- filter(allfiles, GPOR == 1)
-
-allfiles <- allfiles %>%
+allfiles <- read.csv("data/00-data-summary-flexiSDM.csv") %>%
   rename(file.name = Data.Swamp.file.name,
          file.label = Name,
          covar.mean = Covar.mean,
@@ -302,6 +306,19 @@ allfiles <- allfiles %>%
          data.type = Type.true,
          thin.res = Thin.res) %>%
   select(file.name, file.label, covar.mean, covar.sum, data.type, PO.extent, thin.res, GPOR, DMAR)
+
+
+if (sp.code == "DMAR") {
+  allfiles <- filter(allfiles, DMAR == 1)
+  sp.code.all <- "DMAR"
+  common <- "Northern shovelnose salamander"
+}
+if (sp.code == "GPOR") {
+  allfiles <- filter(allfiles, GPOR == 1)
+  sp.code.all <- "GPOR|GPORDA|GPORDU|GPORDR|GPORPO"
+  common <- "Spring salamander"
+  
+}
 
 
 species.data <- load_species_data(sp.code,
@@ -404,7 +421,7 @@ if (block.out != "none") {
 
 # Covariate data ----
 
-# salamander genera
+# salamander genera to use for ORM
 genera <- c("Ambystoma", "Amphiuma", "Aneides", "Batrachoseps",
             "Cryptobranchus", "Desmognathus", "Dicamptodon", 
             "Ensatina", "Eurycea", "Gyrinophilus", "Hemidactylium",
@@ -419,8 +436,8 @@ if (sp.code == "DMAR") {
     covar <- read_rds(paste0(data.dir, "covariates.rds"))
   } else {
     
-    # Note that flowlines and elevation data must be downloaded before running 
-    # get_flowlines() and get_landcover(). See documentation for details.
+    # Note that flowlines, landcover, and elevation data must be downloaded before running 
+    # get_flowlines(), get_landcover(), and get_elevation(). See documentation for details.
     stream <- get_flowlines(locs = region$sp.grid, path = "data/USA/", id.label = "conus.grid.id")
     landcover <- get_landcover(locs = region$sp.grid, path = "data/USA/", id.label = "conus.grid.id")
     tri <- get_elevation(locs = region$sp.grid, path = "data/USA/", id.label = "conus.grid.id")
@@ -433,7 +450,10 @@ if (sp.code == "DMAR") {
     density <- get_population(locs = region$sp.grid, id.label = "conus.grid.id", path = tempdir(), year = 2010, res = 0.5, method = "fast")
     
     # Get ORM for iNat data
-    dat <- read_rds("data/gbif-raw.rds")
+    gbif <- read.delim("data/gbif-raw.csv",
+                       sep = "\t", quote = "", na.strings = "")
+    dat <- list(dat = gbif,
+                citation = NULL)
     
     
     dat1 <- dat$dat %>%
@@ -464,7 +484,7 @@ if (sp.code == "DMAR") {
       full_join(density, by = "conus.grid.id") %>%
       full_join(footprint, by = "conus.grid.id") %>%
       select(conus.grid.id, streamLength.km, prec, silt, elevation, footprint, traveltime, ORM, density)
-      # select(conus.grid.id, streamLength.km, prec, footprint, forest, traveltime, ORM, silt, elevation)
+    # select(conus.grid.id, streamLength.km, prec, footprint, forest, traveltime, ORM, silt, elevation)
     covar$ORM[which(is.na(covar$ORM))] <- 0
     
     
@@ -483,8 +503,8 @@ if (sp.code == "GPOR") {
     covar <- read_rds(paste0(data.dir, "covariates.rds"))
   } else {
     
-    # Note that elevation, landcover, and flowlines data must be downloaded before running 
-    # get_elevation(), get_landcover(), and get_flowlines(). See documentation for details.
+    # Note that flowlines, landcover, and elevation data must be downloaded before running 
+    # get_flowlines(), get_landcover(), and get_elevation(). See documentation for details.
     tri <- get_elevation(locs = region$sp.grid, path = "data/USA/", id.label = "conus.grid.id")
     stream <- get_flowlines(locs = region$sp.grid, path = "data/USA/", id.label = "conus.grid.id")
     landcover <- get_landcover(locs = region$sp.grid, path = "data/USA/", id.label = "conus.grid.id")
@@ -494,7 +514,12 @@ if (sp.code == "GPOR") {
     
     
     # Get ORM for iNat data
-    dat <- read_rds("data/gbif-raw.rds")
+    gbif <- read.delim("data/gbif-raw.csv",
+                       sep = "\t", quote = "", na.strings = "")
+    dat <- list(dat = gbif,
+                citation = NULL)
+    
+    
     
     dat1 <- dat$dat %>%
       mutate(include = case_when(coordinateUncertaintyInMeters < 25000 | 
@@ -587,7 +612,6 @@ cat("Removing clumps of cells...\n")
 tmp <- st_touches(gridd)
 tmp1 <- unlist(lapply(tmp, length))
 orphans <- which(tmp1 <= 1)
-
 cat("Removing cells with <=1 neighbor...\n")
 
 while (length(orphans) > 0) {
@@ -711,12 +735,12 @@ if (block.out == "none") {
 
 # NIMBLE ----
 
-if (sp.code == "DMAR") file.info <- filter(allfiles, DMAR == 1)
-if (sp.code == "GPOR") file.info <- filter(allfiles, GPOR == 1)
+# if (sp.code == "DMAR") file.info <- filter(allfiles, DMAR == 1)
+# if (sp.code == "GPOR") file.info <- filter(allfiles, GPOR == 1)
 
 sp.data <- sppdata_for_nimble(species.data,
                               region,
-                              file.info = file.info,
+                              file.info = allfiles,
                               covar = covar,
                               stategrid = region$state_grid,
                               covs.inat = covs.inat,
@@ -757,7 +781,8 @@ code <- nimble_code(data,
                     path = out.dir,
                     sp.auto = sp.auto, 
                     coarse.grid = coarse.grid,
-                    Bprior = Bprior,
+                    Bprior = Bprior, 
+                    obsprior = obsprior,
                     block.out = block.out,
                     min.visits.incl = min.visits.incl,
                     zero_mean = zero_mean,
