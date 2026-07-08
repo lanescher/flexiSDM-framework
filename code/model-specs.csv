@@ -1,3 +1,3 @@
-number,sp.code,model,mem.nim,mem.sum,region.sub,buffer,cont.grid,coarse.grid,lon.lo,lon.hi,lat.lo,lat.hi,year.start,year.end,filter.region,spat.thin,coordunc,coordunc_na.rm,covs.PO,covs.inat,covs.lin,covs.quad,check.covs,Bprior,sp.auto,zero_mean,tau,iter,thin,project,block.rows,block.cols,block.folds
-1,DMAR,iSDM,30000,40000,F,50000,F,F,,,,,1994,2025,T,T,50,T,traveltime,ORM,"silt, streamLength.km",elevation,F,"dnorm(0,1)",T,T,1,100000,5,0,5,5,3
-2,GPOR,iSDM,30000,60000,F,50000,F,T,,,,,1994,2025,T,T,50,T,traveltime,ORM,"streamLength.km, prec, forest",elevation,F,"dnorm(0,1)",T,T,1,100000,5,0,5,5,3
+number,sp.code,model,mem.nim,mem.sum,region.sub,buffer,cont.grid,coarse.grid,lon.lo,lon.hi,lat.lo,lat.hi,year.start,year.end,filter.region,spat.thin,coordunc,coordunc_na.rm,covs.PO,covs.inat,covs.lin,covs.quad,check.covs,Bprior,obsprior,sp.auto,zero_mean,tau,min.visits.incl,iter,thin,project,block.rows,block.cols,block.folds
+1,DMAR,iSDM,30000,40000,F,50000,F,F,,,,,1994,2025,T,T,50,T,traveltime,ORM,"silt, streamLength.km",elevation,F,"dnorm(0,10)","dnorm(0,10)",T,T,1,5,100000,5,0,5,5,3
+2,GPOR,iSDM,30000,60000,F,50000,F,T,,,,,1994,2025,T,T,50,T,traveltime,ORM,"streamLength.km, prec, forest",elevation,F,"dnorm(0,10)","dnorm(0,10)",T,T,1,5,100000,5,0,5,5,3
