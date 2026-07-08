@@ -16,32 +16,15 @@ library(SpFut.processGBIF)
 library(rgbif)
 
 
-# Download all of Amphibia ----------------------
-# This step requires GBIF credentials. Alternatively, you can download the 
-# dataset used in our analysis from: https://doi.org/10.15468/dl.yk3npj
-
-# to use this code, store your GBIF credentials in a .Renviron file like this:
-# user="USERNAME"
-# pwd="PASSWORD"
-# email="EMAIL"
-
-user <- Sys.getenv("user")
-pwd <- Sys.getenv("pwd")
-email <- Sys.getenv("email")
+# Download all of Amphibia ----
+# Download the dataset from: https://doi.org/10.15468/dl.yk3npj
+# Unzip, rename csv file "gbif-raw.csv", and move to data/
 
 
-if (file.exists("data/gbif-raw.rds")) {
-  dat <- read_rds("data/gbif-raw.rds")
-} else {
-  dat <- download_gbif(scientificName = "Amphibia", taxonrank = "kingdom",
-                       startYear = 1994, country = "US",
-                       user = user, pwd = pwd, email = email)
-  write_rds(dat, file = "data/gbif-raw.rds")
-}
-cat(dat$citation, "\n")
-
-
-table(dat$dat$species)
+gbif <- read.delim("data/gbif-raw.csv",
+                   sep = "\t", quote = "", na.strings = "")
+dat <- list(dat = gbif,
+            citation = NULL)
 
 
 # Isolate GPOR and DMAR ----
@@ -56,7 +39,7 @@ for (s in 1:length(sp)) {
   dat1 <- clean_gbif(dat1)
   
   
-  # Get iNat data
+  # Get iNat data and format for flexiSDM
   dat2 <- dat1 %>%
     
     filter(datasetKey == "50c9509d-22c7-4a22-a47d-8c48425ef4a7") %>% # this is more accurate than institutionCode == "iNaturalist"    
@@ -96,7 +79,7 @@ for (s in 1:length(sp)) {
   write.csv(dat2, paste0("data/data-ready/", sp.codes[s], "_iNat_PO.csv"))
   
   
-  # Get museum data
+  # Get museum data and format for flexiSDM
   dat3 <- dat1 %>%
     
     filter(basisOfRecord == "PRESERVED_SPECIMEN") %>%
