@@ -23,8 +23,8 @@
 # Use correct versions of SpFut packages
 # remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-flexiSDM.git",
 #                      ref = "1.1.0")
-remotes::install_github("rileymummah/SpFut.flexiSDM-dev",
-                        auth_token = Sys.getenv("GITHUB_PAT"))
+# remotes::install_github("rileymummah/SpFut.flexiSDM-dev",
+#                         auth_token = Sys.getenv("GITHUB_PAT"))
 # remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-covariates.git",
 #                      ref = "1.0.2")
 # remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-processGBIF.git",
@@ -48,7 +48,7 @@ print(paste0('Beginning 01-flexiSDM script at ', start1))
 
 
 # EDIT THIS SECTION (this is overwritten when using the HPC) ----
-nums.do <- 1
+nums.do <- 2
 block <- "none"
 # ---
 
