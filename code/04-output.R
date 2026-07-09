@@ -1,22 +1,22 @@
-
-
 ## ---------------------------
-## This code was written by: C. Lane Scher
-## For questions: cls7052@psu.edu
-## Date Created: 2025-01-31
-## ---------------------------
-
-
-## ---------------------------
-## Objective: Analyze output
+## Objective:
+##    - Generate manuscript figures and tables from fitted model output
 ##
-## 
-## Input: output from models
-##   
+## Input:
+##    - outputs/1_DMAR_iSDM/, outputs/2_GPOR_iSDM/ (model output: datafull.RData,
+##      datafull-info.RData, region.RData, setup_none.RData, data1-3-info.RData)
+##    - data/1_DMAR_iSDM/region.rds, data/2_GPOR_iSDM/region.rds (cached region objects)
+##    - data/00-data-summary-flexiSDM.csv, data/data-ready/ (species data files)
+##    - data/model-specieslist.csv (species code key)
+##    - data/covariate-labels.csv (covariate display labels)
 ##
-## Output: Figures and summary
+## Output:
+##    - outputs/figures/Fig2-dmarmap.jpg, Fig3-dmarparameters.jpg,
+##      Fig4-gporprocess.jpg, Fig5-gporPO.jpg
+##    - outputs/figures/FigS1-DMARdata.jpg, FigS2-CV.jpg, FigS5-coarsegrid.jpg,
+##      FigS6-AUC.jpg, FigS7-datasetintercepts.jpg, FigS8-GPORmarginaleffects.jpg
+##    - outputs/tables/TabS3-datasummary.csv
 ##
-##  
 ## ---------------------------
 
 
