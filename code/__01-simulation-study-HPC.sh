@@ -10,7 +10,6 @@
 #SBATCH --partition=cpu
 #SBATCH --account=eesc
 #SBATCH --mail-type=ARRAY_TASKS,FAIL,END
-#SBATCH --mail-user=cscher@usgs.gov
 #SBATCH -o %x-%A-%a.out
 #SBATCH -e %x-%A-%a.err
 

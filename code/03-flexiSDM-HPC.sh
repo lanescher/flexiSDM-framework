@@ -8,7 +8,6 @@
 #SBATCH --partition=cpu
 #SBATCH --account=eesc
 #SBATCH --mail-type=ALL
-#SBATCH --mail-user=cscher@usgs.gov
 #SBATCH -o %x-%j.out
 #SBATCH -e %x-%j.err
 
