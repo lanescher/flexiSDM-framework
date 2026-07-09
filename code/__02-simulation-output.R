@@ -1,8 +1,30 @@
+## ---------------------------
+## Objective:
+##    - Combine per-species simulation results across models
+##    - Summarize parameter recovery (coverage, sign, bias, CI width) by
+##      model, data type, and spatial vs. non-spatial effect
+##    - Produce summary tables and figures for the manuscript
+##
+## Input:
+##    - outputs/0_simulation/*.RData (per-species output from
+##      code/__01-simulation-study.R; contains parproc, parobs, paralpha, spsum)
+##
+## Output:
+##    - outputs/tables/S2-1-recoveredparameters.csv
+##    - outputs/figures/S2-1-simulation.jpg
+##    - outputs/figures/Fig2-simulation.jpg
+##
+## ---------------------------
 
 library(tidyverse)
 library(ggpubr)
 library(legendry)
 
+
+if (!dir.exists("outputs/tables/")) dir.create("outputs/tables/")
+if (!dir.exists("outputs/figures/")) dir.create("outputs/figures/")
+
+rhatthresh <- 1.1
 
 
 # Figure sizing parameters ----
@@ -149,7 +171,7 @@ obs <- obs %>%
          sign = case_when(true * mean > 0 ~ 1,
                           T ~ 0),
          diff = mean - true,
-         mixed = case_when(rhat < 1.05 ~ 1,
+         mixed = case_when(rhat < rhatthresh ~ 1,
                            T ~ 0),
          spatial = case_when(species < 11 ~ "no spatial effect",
                              species >= 11 ~ "spatial effect"),
@@ -172,7 +194,7 @@ alpha <- alpha %>%
          sign = case_when(true * mean > 0 ~ 1,
                           T ~ 0),
          diff = mean - true,
-         mixed = case_when(rhat < 1.05 ~ 1,
+         mixed = case_when(rhat < rhatthresh ~ 1,
                            T ~ 0),
          spatial = case_when(species < 11 ~ "no spatial effect",
                              species >= 11 ~ "spatial effect"),
@@ -198,12 +220,13 @@ sum1 <- sum %>%
 
 
 # Plot output ----
-rhatthresh <- 1.1
 unmix <- proc %>%
   filter(rhat > rhatthresh)
 table(unmix$model.lab, unmix$species)
 nrow(unmix)/nrow(proc)
 nrow(unmix[which(unmix$spatial == "spatial effect"),])/nrow(unmix)
+nrow(unmix[which(unmix$covariate %in% c("covC")),])/nrow(unmix)
+nrow(unmix[which(unmix$covariate %in% c("covC2")),])/nrow(unmix)
 
 other <- bind_rows(obs, alpha)
 unmix <- other %>%
@@ -214,7 +237,19 @@ nrow(unmix)/nrow(other)
 nrow(unmix[which(unmix$spatial == "spatial effect"),])/nrow(unmix)
 
 
-# of process parameters, how many are recovered by each model?
+# summarize recovery across models
+rec <- bind_rows(proc, obs, alpha) %>%
+  filter(rhat <= rhatthresh) %>%
+  group_by(type) %>%
+  summarize(recovered = mean(recovered),
+            sign = mean(sign),
+            .groups = "drop") %>%
+  mutate(type = case_when(type == "alpha" ~ "Dataset intercept",
+                          type == "obs" ~ "Observation parameter",
+                          type == "process" ~ "Process parameter"))
+
+
+# of parameters, how many are recovered by each model?
 
 rec <- bind_rows(proc, obs, alpha) %>%
   filter(rhat <= rhatthresh) %>%
@@ -252,7 +287,6 @@ rec1 <- bind_rows(proc, obs, alpha) %>%
 
 
 parproc <- bind_rows(proc, obs, alpha) %>%
-  # filter(type == "process") %>%
   filter(rhat <= rhatthresh) %>%
   group_by(species, model.lab, model, spatial, type) %>%
   summarize(unc.range = mean(unc.range),
@@ -274,9 +308,6 @@ parproc <- bind_rows(proc, obs, alpha) %>%
 
 a <- ggplot(rec) +
   geom_hline(yintercept = 0, color = "gray25", linewidth = sz_line) +
-  # dodge by `spatial` only (matches the fill dodge in b/c boxplots), so the
-  # 3 parameter-type shapes stack within each colored column
-
   geom_boxplot(aes(x = model.lab, y = recovered, fill = spatial),
                linewidth = sz_line, outlier.size = sz_point) +
   geom_point(data = rec1, 
@@ -293,27 +324,13 @@ a <- ggplot(rec) +
   scale_fill_manual(values = c("cornflowerblue", "tomato"),
                      labels = c("no spatial effect" = "none",
                                 "spatial effect" = "ICAR")) +
-  # scale_color_manual(values = c("cornflowerblue", "tomato"),
-  #                   labels = c("no spatial effect" = "none",
-  #                              "spatial effect" = "ICAR")) +
-  # scale_color_manual(labels = c("alpha"   = "dataset intercept",
-  #                                 "obs"     = "observation",
-  #                                 "process" = "process"),
-  #                      values = c(1, 4, 19)) +
-  # parameter-type legend above the spatial-effect legend
   guides(shape = guide_legend(order = 1),
          color = guide_legend(order = 2)) +
   coord_cartesian(ylim = c(0, 1)) +
   facet_wrap(~ type)
-a
+
 b <- ggplot(rec) +
   geom_hline(yintercept = 0, color = "gray25", linewidth = sz_line) +
-  # dodge by `spatial` only (matches the fill dodge in b/c boxplots), so the
-  # 3 parameter-type shapes stack within each colored column
-  # geom_point(aes(x = model.lab, y = sign, color = spatial,
-  #                group = spatial),
-  #            size = sz_point * 2,
-  #            position = position_dodge(width = 0.75)) +
   geom_boxplot(aes(x = model.lab, y = sign, fill = spatial),
                linewidth = sz_line, outlier.size = sz_point) +
   geom_point(data = rec1, 
@@ -332,11 +349,6 @@ b <- ggplot(rec) +
   scale_fill_manual(values = c("cornflowerblue", "tomato"),
                      labels = c("no spatial effect" = "none",
                                 "spatial effect" = "ICAR")) +
-  # scale_color_manual(labels = c("alpha"   = "dataset intercept",
-  #                               "obs"     = "observation",
-  #                               "process" = "process"),
-  #                    values = c(1, 4, 19)) +
-  # parameter-type legend above the spatial-effect legend
   guides(shape = guide_legend(order = 1),
          color = guide_legend(order = 2)) +
   coord_cartesian(ylim = c(0, 1)) +
@@ -390,11 +402,10 @@ ggsave(fig, file = "outputs/figures/S2-1-simulation.jpg",
 
 
 
-# now make the same but don't split it up on the x- axis
+# now make the same figure but don't split it up by model.
+# this will go in the main text
 a <- ggplot(rec) +
   geom_hline(yintercept = 0, color = "gray25", linewidth = sz_line) +
-  # dodge by `spatial` only (matches the fill dodge in b/c boxplots), so the
-  # 3 parameter-type shapes stack within each colored column
   geom_boxplot(aes(x = type, y = recovered, fill = spatial),
                linewidth = sz_line, outlier.size = sz_point) +
   theme_pub() +
@@ -403,21 +414,13 @@ a <- ggplot(rec) +
         legend.key.size = unit(0.3, "cm")) +
   labs(y = "Proportion of \ntrue value within CI",
        fill = "Spatial model") +
-  # scale_fill_manual(values = c("cornflowerblue", "tomato"),
-  #                    labels = c("no spatial effect" = "none",
-  #                               "spatial effect" = "ICAR")) +
-  # # parameter-type legend above the spatial-effect legend
   scale_fill_manual(values = c("cornflowerblue", "tomato"),
                      labels = c("no spatial effect" = "none",
                                 "spatial effect" = "ICAR")) +
-  # guides(shape = guide_legend(order = 1),
-  #        color = guide_legend(order = 2)) +
   coord_cartesian(ylim = c(0, 1))
 
 b <- ggplot(rec) +
   geom_hline(yintercept = 0, color = "gray25", linewidth = sz_line) +
-  # dodge by `spatial` only (matches the fill dodge in b/c boxplots), so the
-  # 3 parameter-type shapes stack within each colored column
   geom_boxplot(aes(x = type, y = sign, fill = spatial),
                linewidth = sz_line, outlier.size = sz_point) +
   theme_pub() +
@@ -429,33 +432,10 @@ b <- ggplot(rec) +
   scale_fill_manual(values = c("cornflowerblue", "tomato"),
                      labels = c("no spatial effect" = "none",
                                 "spatial effect" = "ICAR")) +
-  # scale_fill_manual(values = c("cornflowerblue", "tomato"),
-  #                    labels = c("no spatial effect" = "none",
-  #                               "spatial effect" = "ICAR")) +
-  # parameter-type legend above the spatial-effect legend
-  # guides(shape = guide_legend(order = 1),
-  #        color = guide_legend(order = 2)) +
   coord_cartesian(ylim = c(0, 1))
 
 
 
-
-# parproc <- bind_rows(proc, obs, alpha) %>%
-#   # filter(type == "process") %>%
-#   group_by(species, model.lab, model, spatial,type) %>%
-#   summarize(unc.range = mean(unc.range),
-#             diff = mean(diff), .groups = "drop") %>%
-#   mutate(model.lab1 = case_when(model == 1 ~ "PO",
-#                                 model == 2 ~ "no covariate, 1 visit, count",
-#                                 model == 3 ~ "covariate, 1 visit, count",
-#                                 model == 4 ~ "no covariate, many visits, count",
-#                                 model == 5 ~ "covariate, many visits, count",
-#                                 model == 6 ~ "no covariate, 1 visit, DND",
-#                                 model == 7 ~ "covariate, 1 visit, DND",
-#                                 model == 8 ~ "no covariate, many visits, DND",
-#                                 model == 9 ~ "covariate, many visits, DND",
-#                                 model == 10 ~ "no covariate, all", 
-#                                 model == 11 ~ "covariate, all"))
 
 c <- ggplot(parproc) +
   geom_hline(yintercept = 0, color = "gray25", linewidth = sz_line) +
