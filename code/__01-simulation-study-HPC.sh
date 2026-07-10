@@ -18,7 +18,7 @@ module load cray-R-spatial
 
 
 ## Set the name of the R script to run
-script=/caldera/hovenweep/projects/usgs/ecosystems/eesc/cscher/iSDM-framework/code/simulation-study.R
+script=code/__01-simulation-study.R
 
 
 # species index is the array task ID (1-20)
