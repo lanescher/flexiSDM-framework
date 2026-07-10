@@ -5,4 +5,9 @@ data/gbif-raw.csv
 
 # covariate data. See documentation for get_flowlines(), get_landcover(), and get_elevation()
 data/USA/*
+
+
+# large model files
+outputs/1_DMAR_iSDM/samples*
+outputs/2_GPOR_iSDM/samples*
 outputs/2_GPOR_iSDM/setup_none.RData
