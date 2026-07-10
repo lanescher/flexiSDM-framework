@@ -1,0 +1,20 @@
+Time summary for: 2 GPOR iSDM
+
+The model was run on Fri Jul 2026 10 02:22:01 PM
+
+Total time for setup:
+Time difference of 8.832568 mins
+
+Total time for fitting NIMBLE model: 
+Time difference of 1.016468 days
+
+Total time for summarization: 
+Time difference of 2.33034 hours
+
+Start to finish time (code): 
+Time difference of 96742.05 secs
+
+Start to finish time (user delay): 
+Time difference of 1.792784 days
+
+
