@@ -747,10 +747,7 @@ st <- rnaturalearth::ne_states(country = c("Canada", "Mexico", "United States of
   st_transform(crs = 3857)
 
 
-codeKey <- read.csv("data/model-specieslist.csv")
-sp.code.all <- codeKey %>%
-  filter(DS.code == "GPOR") %>%
-  pull(all.codes)
+sp.code.all <- "GPOR|GPORDA|GPORDU|GPORDR|GPORPO"
 
 allfiles <- read.csv("data/00-data-summary-flexiSDM.csv") %>%
   filter(Species == "GPOR") %>%
@@ -838,7 +835,6 @@ pl2 <- base +
           aes(linetype = range.name), show.legend = F) +
   geom_sf(data = wa, fill = "lightsteelblue") +
   coord_sf(xlim = xlim, ylim = ylim) +
-  # labs(color = "Source") +
   scale_color_manual(values = c("NY Atlas" = "#CC79A7",
                                 "VT PO" = "#0072B2",
                                 "WV PO" = "#E69F00",
@@ -851,10 +847,7 @@ pl2 <- base +
         legend.key.size = unit(0.3, "cm"),
         legend.position = "right",
         axis.text.y = element_blank(),
-        axis.text.x = element_blank()) #+
-  # guides(color = guide_legend(override.aes = list(alpha = 1, size = 1.5),
-  #                             ncol = 1,
-  #                             title.position = "top"))
+        axis.text.x = element_blank())
 
 pla <- pl1 + pl2 +
   plot_layout(guides = "collect")
@@ -976,58 +969,7 @@ ggsave(pl, file = "outputs/figures/Fig5-gporPO.jpg",
 
 
 
-# Figure S1: DMAR data map ----
-# since we want to include the 3 records that are outside of the buffer, we can't
-# use the automatically generated figure
-
-out.dir <- "outputs/1_DMAR_iSDM/"
-load(paste0(out.dir, "region.RData"))
-load(paste0(out.dir, "setup_none.RData"))
-
-
-allfiles <- read.csv("data/00-data-summary-flexiSDM.csv")
-
-allfiles <- filter(allfiles, DMAR == 1)
-
-allfiles <- allfiles %>%
-  rename(file.name = Data.Swamp.file.name,
-         file.label = Name,
-         covar.mean = Covar.mean,
-         covar.sum = Covar.sum,
-         data.type = Type.true,
-         thin.res = Thin.res) %>%
-  select(file.name, file.label, covar.mean, covar.sum, data.type, PO.extent, thin.res, GPOR, DMAR)
-
-
-species.data <- load_species_data(sp.code,
-                                  sp.code.all,
-                                  file.info = allfiles,
-                                  file.path = "data/data-ready/",
-                                  region = region, 
-                                  filter.region = F,
-                                  year.start = year.start,
-                                  year.end = year.end,
-                                  coordunc = coordunc,
-                                  coordunc_na.rm = coordunc_na.rm,
-                                  spat.thin = spat.thin,
-                                  keep.conus.grid.id = gridkey$conus.grid.id[which(gridkey$group == "train")])
-
-
-
-
-# Plot species data
-title <- ", full model"
-
-pl <- map_species_data(region = region,
-                       species.data = species.data,
-                       year.start = year.start,
-                       year.end = year.end,
-                       plot = "samples",
-                       plot.region = T,
-                       details = T,
-                       title = paste0(common, " (", sp.code, ")", title))
-ggsave(pl$plot, file = "outputs/figures/FigS1-DMARdata.jpg", height = 8, width = 10)
-
+# Figure S1: DMAR data map from auto-generated output ----
 
 
 # Figure S2: GPOR data map from auto-generated output ----
@@ -1077,7 +1019,6 @@ base <- ggplot() +
 
 
 # DMAR
-# load("outputs/1_DMAR_iSDM/datafull-info.RData")
 region1 <- read_rds("data/1_DMAR_iSDM/region.rds")
 
 spatblocks <- make_CV_blocks(region1, rows = 5, cols = 5, k = 3)
@@ -1097,7 +1038,6 @@ dmar <- base +
   geom_sf(data = blocks, aes(fill = as.character(folds)), alpha = 0.5, color = NA) +
   geom_sf(data = st, fill = NA, color = "gray40", linewidth = 0.2) +
   scale_fill_manual(values = blockcols) +
-  # scale_x_continuous(breaks = c(-124, -122, -120)) +
   coord_sf(xlim = xlim, ylim = ylim) +
   theme(legend.key = element_rect(fill = NA),
         legend.key.size = unit(0.35, "cm")) +
@@ -1107,7 +1047,6 @@ dmar <- base +
 
 
 # GPOR
-# load("outputs/2_GPOR_iSDM/datafull-info.RData")
 region2 <- read_rds("data/2_GPOR_iSDM/region.rds")
 
 spatblocks <- make_CV_blocks(region2, rows = 5, cols = 5, k = 3)
