@@ -1,13 +1,27 @@
 ## ---------------------------
-## Objective: 
-##    - Fit NIMBLE model using setup_BLOCK.RData file
-## 
-## Input:
-##    - setup_BLOCK.RData
-##    - samples_BLOCK_CHAIN.rds OR samples_BLOCK.rds
+## Objective:
+##    - Summarize NIMBLE posterior samples and diagnostics
+##    - Produce diagnostic, parameter, and prediction map figures
+##    - Validate the model (AUC) and, once all CV blocks are done, produce
+##      cross-validation comparison figures
+##    - Write a time-summary log for the full pipeline run
 ##
-## Output: 
-##    - samples_BLOCK_CHAIN.rds OR samples_BLOCK.rds
+## Input:
+##    - code/model-specs.csv (model settings, selected by num)
+##    - data/covariate-labels.csv (covariate display labels)
+##    - outputs/<num>_<sp.code>_<model>/setup_BLOCK.RData (from code/01-flexiSDM.R)
+##    - outputs/<num>_<sp.code>_<model>/samples_BLOCK.rds OR samples_BLOCK_CHAIN.rds (from code/02-flexiSDM.R)
+##    - outputs/<num>_<sp.code>_<model>/time2_BLOCK.rds (fit time, from code/02-flexiSDM.R)
+##    - outputs/<num>_<sp.code>_<model>/data1(-info).RData, data2(-info).RData,
+##      data3(-info).RData, datafull(-info).RData (other CV blocks, if already run)
+##
+## Output:
+##    - outputs/<num>_<sp.code>_<model>/data<blockname>.RData, data<blockname>-info.RData
+##      (summarized samples, validation data, AUC)
+##    - outputs/<num>_<sp.code>_<model>/region.RData (full model only)
+##    - outputs/<num>_<sp.code>_<model>/ (chain, posterior, parameter, marginal-effect,
+##      and prediction map figures; CV comparison figures once all blocks are done)
+##    - outputs/<num>_<sp.code>_<model>/time-summary_BLOCK.txt
 ##
 ## ---------------------------
 

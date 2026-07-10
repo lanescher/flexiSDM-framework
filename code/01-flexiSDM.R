@@ -25,8 +25,6 @@
 #                      ref = "1.1.0")
 # remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-covariates.git",
 #                      ref = "1.0.2")
-# remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-processGBIF.git",
-#                      ref = "1.0.1")
 
 
 # Load libraries ----

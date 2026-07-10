@@ -14,7 +14,7 @@
 ## ---------------------------
 ## Runs one simulated species per invocation. When run without args, defaults
 ## to s = 4 for local testing. On the HPC, parallelism is provided by a SLURM
-## array job (see code/simulation-study.sh).
+## array job (see code/__01-simulation-study-HPC.sh).
 ## ---------------------------
 
 # remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-flexiSDM.git",

@@ -1,11 +1,14 @@
 ## ---------------------------
-## Objective: 
-##    - Download and clean iNat data
-## 
-## Input:
+## Objective:
+##    - Isolate GPOR and DMAR records from the raw GBIF download and format
+##      them for flexiSDM
 ##
-## Output: 
-##    - 
+## Input:
+##    - data/gbif-raw.csv (raw GBIF download; see https://doi.org/10.15468/dl.yk3npj)
+##
+## Output:
+##    - data/data-ready/GPOR_iNat_PO.csv, GPOR_museum_PO.csv
+##    - data/data-ready/DMAR_iNat_PO.csv, DMAR_museum_PO.csv
 ##
 ## ---------------------------
 
