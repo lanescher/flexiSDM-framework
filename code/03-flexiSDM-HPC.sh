@@ -3,7 +3,7 @@
 #SBATCH --job-name=03flexiSDM
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem-per-cpu=40000
+#SBATCH --mem-per-cpu=80000
 #SBATCH --hint=nomultithread
 #SBATCH --partition=cpu
 #SBATCH --account=eesc
@@ -11,7 +11,6 @@
 #SBATCH -o %x-%j.out
 #SBATCH -e %x-%j.err
 
-#mem-per-cpu was 30000
 
 ## Load modules (you can see options using 'module avail')
 module load cray-R-spatial
