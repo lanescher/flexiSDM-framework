@@ -1,0 +1,20 @@
+Time summary for: 1 DMAR iSDM
+
+The model was run on Fri Jul 2026 10 08:28:23 AM
+
+Total time for setup:
+Time difference of 1.317788 mins
+
+Total time for fitting NIMBLE model: 
+Time difference of 1.078514 days
+
+Total time for summarization: 
+Time difference of 35.2339 mins
+
+Start to finish time (code): 
+Time difference of 95376.75 secs
+
+Start to finish time (user delay): 
+Time difference of 1.547291 days
+
+
