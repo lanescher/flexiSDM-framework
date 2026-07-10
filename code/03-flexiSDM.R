@@ -124,22 +124,6 @@ ggsave(plot_convergence(out)$plot, file = paste0(out.dir, "3_parameters-0_conver
 
 if (block.out == "none") {
 
-  # ### Chains ----
-  # ggsave(plot_chains(samples, data = data, constants = constants, cov.labs = cov.labs, plot = "B", cutoff = 0)$plot,
-  #        file = paste0(out.dir, "3_parameters-a1_chains-B.jpg"), height = 6, width = 8)
-  # ggsave(plot_chains(samples, data = data, constants = constants, cov.labs = cov.labs, plot = "alpha", cutoff = 0)$plot,
-  #        file = paste0(out.dir, "3_parameters-b1_chains-alpha.jpg"), height = 6, width = 8)
-  # ggsave(plot_chains(samples, data = data, constants = constants, cov.labs = cov.labs, plot = "tau", cutoff = 0)$plot,
-  #        file = paste0(out.dir, "3_parameters-b1_chains-tau-",block,".jpg"), height = 6, width = 8)
-  # 
-  # # Posteriors ----
-  # ggsave(plot_posteriors(samples, data = data, constants = constants, cov.labs = cov.labs, plot = "B", cutoff = 0)$plot,
-  #        file = paste0(out.dir, "3_parameters-a2_posteriors-B.jpg"), height = 6, width = 8)
-  # ggsave(plot_posteriors(samples, data = data, constants = constants, cov.labs = cov.labs, plot = "alpha", cutoff = 0)$plot,
-  #        file = paste0(out.dir, "3_parameters-b2_posteriors-alpha.jpg"), height = 6, width = 8)
-
-
-
   ### Parameter estimates ----
   ggsave(plot_pars(out$process.coef,
                    plot.type = "full",
@@ -154,10 +138,6 @@ if (block.out == "none") {
                    plot.type = "full",
                    cov.labs = cov.labs)$plot,
          file = paste0(out.dir, "3_parameters-c3_observation.jpg"), height = 6, width = 10)
-
-  # ggsave(plot_pars(out,
-  #                  plot.type = "full"),
-  #        file = paste0(out.dir, "3_parameters-c3_tau.jpg"), height = 6, width = 10)
 
   ### Marginal effects ----
   ggsave(plot_effects(data, out, breaks = 0.001, cov.labs = cov.labs, unscale_covar = covar_unscaled)$plot,
@@ -404,9 +384,6 @@ cat('\n\n')
 sink()
 
 cat("Removing intermediate files...\n")
-# system(paste0("rm ./outputs/03-species-models/MVPv1/",number,'_',sp.code,'_',model,"/setup_",block,"*"))
-# system(paste0("rm ./outputs/03-species-models/MVPv1/",number,'_',sp.code,'_',model,"/samples_",block,"*"))
-# system(paste0("rm ./outputs/03-species-models/MVPv1/",number,'_',sp.code,'_',model,"/time2_",block,".rds"))
 
 cat(paste0("Model ",number,' ',sp.code,' ',model," complete!!\n"))
 

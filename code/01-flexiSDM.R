@@ -23,8 +23,6 @@
 # Use correct versions of SpFut packages
 # remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-flexiSDM.git",
 #                      ref = "1.1.0")
-# remotes::install_github("rileymummah/SpFut.flexiSDM-dev",
-#                         auth_token = Sys.getenv("GITHUB_PAT"))
 # remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-covariates.git",
 #                      ref = "1.0.2")
 # remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-processGBIF.git",
@@ -268,34 +266,6 @@ gridkey <- make_gridkey(region, spatblocks, fold.out = block)
 # Species data ----
 
 
-# codeKey <- read.csv("data/model-specieslist.csv")
-# common <- codeKey %>%
-#   filter(DS.code == sp.code) %>%
-#   pull(SSAR.common)
-# sp.code.all <- codeKey %>%
-#   filter(DS.code == sp.code) %>%
-#   pull(all.codes)
-# sciname <- codeKey %>%
-#   filter(DS.code == sp.code) %>%
-#   pull(SSAR.scientific)
-# 
-# gen <- stringr::word(sciname, 1)
-# 
-# if (gen %in% c("Acris", "Anaxyrus", "Aquarana", "Ascaphus", 
-#                "Craugastor", "Dendrobates", "Dryophytes", "Eleutherodactylus",
-#                "Gastrophryne", "Glandirana", "Hyla", "Hypopachus", "Incilius",
-#                "Leptodactylus", "Lithobates", "Osteopilus",
-#                "Pseudacris", "Rana", "Rhinella", "Rhinophrynus",
-#                "Scaphiopus", "Smilisca", "Spea", "Xenopus")) spp.type <- "Frog/Toad"
-# if (gen %in% c("Ambystoma", "Amphiuma", "Aneides", "Batrachoseps",
-#                "Cryptobranchus", "Desmognathus", "Dicamptodon", 
-#                "Ensatina", "Eurycea", "Gyrinophilus", "Hemidactylium",
-#                "Hydromantes", "Necturus", "Notophthalmus",
-#                "Phaeognathus", "Plethodon", "Pseudobranchus",
-#                "Pseudotriton", "Rhyacotriton", "Siren", 
-#                "Stereochilus", "Taricha", "Urspelerpes")) spp.type <- "Salamander"
-
-
 
 # get all files that have data for that species
 allfiles <- read.csv("data/00-data-summary-flexiSDM.csv") %>%
@@ -475,7 +445,6 @@ if (sp.code == "DMAR") {
     
     # Combine
     covar <- stream %>%
-      # full_join(landcover, by = "conus.grid.id") %>%
       full_join(climate, by = "conus.grid.id") %>%
       full_join(tri, by = "conus.grid.id") %>%
       full_join(soil, by = "conus.grid.id") %>%
@@ -484,7 +453,6 @@ if (sp.code == "DMAR") {
       full_join(density, by = "conus.grid.id") %>%
       full_join(footprint, by = "conus.grid.id") %>%
       select(conus.grid.id, streamLength.km, prec, silt, elevation, footprint, traveltime, ORM, density)
-    # select(conus.grid.id, streamLength.km, prec, footprint, forest, traveltime, ORM, silt, elevation)
     covar$ORM[which(is.na(covar$ORM))] <- 0
     
     
@@ -584,7 +552,6 @@ grid.use <- region$sp.grid
 grid1 <- grid.use %>%
   summarize(geometry = st_union(geometry, by_feature = F)) %>%
   st_cast("POLYGON") %>%
-  # Changed from 1:nrow() to 1:n()
   mutate(group.id = 1:n())
 
 # see how many cells are in each group
@@ -596,9 +563,7 @@ tmp <- tmp %>%
   summarize(n = n())
 rm.group <- filter(tmp, n < 10)
 
-# # remove cells in group of < 20 (area < 500000000)
-# mutate(area = as.numeric(st_area(.data$geometry))) %>%
-# filter(.data$area >= cell.size * clump.size)
+# remove cells in group of < 20 (area < 500000000)
 suppressWarnings(gridd <- st_intersection(grid.use, grid1) %>% ungroup())
 gridd <- gridd %>%
   mutate(type = sf::st_geometry_type(.data$geometry)) %>%
@@ -735,9 +700,6 @@ if (block.out == "none") {
 
 # NIMBLE ----
 
-# if (sp.code == "DMAR") file.info <- filter(allfiles, DMAR == 1)
-# if (sp.code == "GPOR") file.info <- filter(allfiles, GPOR == 1)
-
 sp.data <- sppdata_for_nimble(species.data,
                               region,
                               file.info = allfiles,
@@ -763,7 +725,6 @@ constants <- tmp$constants
 # Add state indicator for multi-state PO to indicate which states have data
 if (sp.code == "GPOR") obsc.state <- c("CT", "MS", "NJ", "RI")
 if (sp.code == "DMAR") obsc.state <- c("GA", "SC")
-# if (sp.code == "DMAR") obsc.state <- NA
 constants <- add_state_ind(species.data,
                            region,
                            gridkey,
