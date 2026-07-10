@@ -21,13 +21,16 @@ library(sf, quietly = T)
 library(SpFut.flexiSDM)
 
 
-# EDIT THIS SECTION ----
+# EDIT THIS SECTION (this is overwritten when using the HPC) ----
 num <- 2
 block <- "none"
 maxchain <- 3
 local <- 1
 # ---
 
+
+
+# DO NOT EDIT BELOW HERE ----
 
 # Setup ----
 args = commandArgs(trailingOnly = TRUE)
