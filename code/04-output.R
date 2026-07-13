@@ -683,8 +683,12 @@ mapxb <- base +
 
 spat <- out$spat %>%
   full_join(region$sp.grid, ., by = "conus.grid.id")
+
 q99 <- quantile(spat$mean, 0.99, na.rm = T)
+q01 <- quantile(spat$mean, 0.01, na.rm = T)
+
 spat$mean[which(spat$mean > q99)] <- q99
+spat$mean[which(spat$mean < q01)] <- q01
 
 mapspat <- base +
   geom_sf(data = spat, aes(fill = mean, color = mean), linewidth = sz_hex_outline) +
