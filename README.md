@@ -6,9 +6,9 @@
 
 **Riley O. Mummah**, U.S. Geological Survey, Eastern Ecological Science Center, 1 Migratory Way, Turners Falls, MA 01376, USA
 
-**Evan H. Campbell Grant**, U.S. Geological Survey, Eastern Ecological Science Center, 1 Migratory Way, Turners Falls, MA 01376, USA
-
 **David A. W. Miller**, Department of Ecosystem Science and Management, The Pennsylvania State University, University Park, PA 16802
+
+**Evan H. Campbell Grant**, U.S. Geological Survey, Eastern Ecological Science Center, 1 Migratory Way, Turners Falls, MA 01376, USA
 
 
 ## Information
