@@ -55,7 +55,7 @@ This software implements flexiSDM, a modeling framework that integrates presence
 
 Two inputs are too large to be tracked in this repository. To reproduce the analysis you will need to download:
 
--   **GBIF iNaturalist/museum download** (`data/gbif-raw.csv`): the exact download we used is archived at https://doi.org/10.15468/dl.yk3npj.
+-   **GBIF download** (`data/gbif-raw.csv`): the exact download we used is archived at https://doi.org/10.15468/dl.yk3npj.
 -   **National hydrography, landcover, and elevation data** (`data/USA/`): used by the covariate step in `01-flexiSDM.R` via `SpFut.covariates::get_flowlines()`, `get_landcover()`, and `get_elevation()`. Prompts from those functions provide instructions for downloading these datasets.
 
 
@@ -87,5 +87,3 @@ The following scripts held in the `code/` folder run the entire analysis. Each s
 1.  `__01-simulation-study.R` (`__01-simulation-study-HPC.sh`): simulate one species and its survey data, fit the model to each data-type combination, and compare estimates to the known truth.
 2.  `__02-simulation-output.R`: combine per-species simulation results across models and produce summary tables and figures.
 
-
-## References
