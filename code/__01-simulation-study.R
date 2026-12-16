@@ -51,8 +51,8 @@ covCorGroup <- c("A", "B", "C") # covariates are not correlated with each other,
 
 
 # parameters for surveys
-nsite <- 100
-nvisit <- 15
+nsite <- 10
+nvisit <- 10
 
 parproc <- c()
 parobs <- c()
@@ -351,7 +351,7 @@ for (mod in 1:11) {
   }
   
   if (mod == 8) {
-    ### count multi visit data, no covs ----
+    ### DND multi visit data, no covs ----
     
     # format data
     datalist <- list(DND = dnd_dat2a)
@@ -372,7 +372,7 @@ for (mod in 1:11) {
   }
   
   if (mod == 9) {
-    ### count multi visit data ----
+    ### DND multi visit data ----
     
     # format data
     datalist <- list(DND = dnd_dat2b)
@@ -530,7 +530,7 @@ for (mod in 1:11) {
                           effort = FALSE)
   
   # fit model
-  iter   <- 500000
+  iter   <- 100000
   thin   <- 5
   burnin <- floor(iter * 0.75)
   
