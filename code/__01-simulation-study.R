@@ -530,7 +530,7 @@ for (mod in 1:11) {
                           effort = FALSE)
   
   # fit model
-  iter   <- 100000
+  iter   <- 500000
   thin   <- 5
   burnin <- floor(iter * 0.75)
   
