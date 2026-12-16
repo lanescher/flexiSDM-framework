@@ -18,7 +18,7 @@
 ## ---------------------------
 
 # remotes::install_git("https://code.usgs.gov/eastern-ecological-science-center/nearmi/SpFut-flexiSDM.git",
-#                      ref = "1.1.0")
+#                      ref = "1.1.3")
 
 # load packages ----
 library(SpFut.flexiSDM)
@@ -51,40 +51,37 @@ covCorGroup <- c("A", "B", "C") # covariates are not correlated with each other,
 
 
 # parameters for surveys
-nsite <- 200
-nvisit <- 30
-
-# half of species have spatial noise
-if (s %in% 1:10) spatial <- F
-if (s %in% 11:20) spatial <- T
+nsite <- 100
+nvisit <- 15
 
 parproc <- c()
 parobs <- c()
 paralpha <- c()
 spsum <- c()
 
+# half of species have spatial noise
+if (s %in% 1:10) spatial <- F
+if (s %in% 11:20) spatial <- T
+
+
+
 set.seed(s)
 
-# simulate species until mean intensity < 10000
-# if mean intensity is very large, too many PO records are simulated
-# and functions are prohibitively slow.
-meanint <- Inf
-while (meanint > 10000) {
-  # Simulate species ----
-  sp <- sim_species(grid.dim = grid.dim, 
-                    shape = shape,
-                    cellsize.sim = 1,         
-                    cellsize.inf = 1,        
-                    covForm = covForm,
-                    covCorGroup = covCorGroup,
-                    covType = rep("spatial", times = length(covForm)),
-                    covNoise = rep(NA, times = length(covForm)),
-                    paramShift = 0,
-                    paramSD = 1,
-                    spatial = spatial)
-  meanint <- mean(sp$true$intensity)
-  # print(meanint)
-}
+
+# Simulate species ----
+sp <- sim_species(grid.dim = grid.dim, 
+                  shape = shape,
+                  cellsize.sim = 1,         
+                  cellsize.inf = 1,        
+                  covForm = covForm,
+                  covCorGroup = covCorGroup,
+                  covType = rep("spatial", times = length(covForm)),
+                  covNoise = rep(NA, times = length(covForm)),
+                  paramShift = 0,
+                  paramSD = 1,
+                  spatial = spatial)
+meanint <- mean(sp$true$intensity)
+
 
 
 # Simulate data ----
@@ -109,9 +106,7 @@ count_dat1a <- sim_surveydat(true = sp,
                              link = "log",
                              min.visits.incl = Inf,
                              covFormSite = c(""),
-                             covCorGroupSite = c(""),
-                             covFormVisit = c(""),
-                             covCorGroupVisit = c(""))
+                             covFormVisit = c(""))
 
 ### count 1 visit ----
 count_dat1b <- sim_surveydat(true = sp,
@@ -123,9 +118,7 @@ count_dat1b <- sim_surveydat(true = sp,
                              link = "log",
                              min.visits.incl = Inf,
                              covFormSite = c("linear"),
-                             covCorGroupSite = c("A"),
                              covFormVisit = c(""),
-                             covCorGroupVisit = c(""),
                              paramSDSite = 1)
 
 ### count many visits - no covs ----
@@ -138,9 +131,7 @@ count_dat2a <- sim_surveydat(true = sp,
                              link = "logit",
                              min.visits.incl = 3,
                              covFormSite = c(""),
-                             covCorGroupSite = c(""),
-                             covFormVisit = c(""),
-                             covCorGroupVisit = c(""))
+                             covFormVisit = c(""))
 
 ### count many visits ----
 count_dat2b <- sim_surveydat(true = sp,
@@ -152,9 +143,7 @@ count_dat2b <- sim_surveydat(true = sp,
                              link = "logit",
                              min.visits.incl = 3,
                              covFormSite = c("linear"),
-                             covCorGroupSite = c("A"),
                              covFormVisit = c(""),
-                             covCorGroupVisit = c(""),
                              paramSDSite = 1)
 
 ### DND 1 visit - no covs ----
@@ -167,9 +156,7 @@ dnd_dat1a <- sim_surveydat(true = sp,
                            link = "log",
                            min.visits.incl = Inf,
                            covFormSite = c(""),
-                           covCorGroupSite = c(""),
-                           covFormVisit = c(""),
-                           covCorGroupVisit = c(""))
+                           covFormVisit = c(""))
 
 ### DND 1 visit ----
 dnd_dat1b <- sim_surveydat(true = sp,
@@ -181,9 +168,7 @@ dnd_dat1b <- sim_surveydat(true = sp,
                            link = "log",
                            min.visits.incl = Inf,
                            covFormSite = c("linear"),
-                           covCorGroupSite = c("A"),
                            covFormVisit = c(""),
-                           covCorGroupVisit = c(""),
                            paramSDSite = 1)
 
 
@@ -197,9 +182,7 @@ dnd_dat2a <- sim_surveydat(true = sp,
                            link = "logit",
                            min.visits.incl = 3,
                            covFormSite = c(""),
-                           covCorGroupSite = c(""),
-                           covFormVisit = c(""),
-                           covCorGroupVisit = c(""))
+                           covFormVisit = c(""))
 
 
 ### DND many visits ----
@@ -212,9 +195,7 @@ dnd_dat2b <- sim_surveydat(true = sp,
                            link = "logit",
                            min.visits.incl = 3,
                            covFormSite = c("linear"),
-                           covCorGroupSite = c("A"),
                            covFormVisit = c(""),
-                           covCorGroupVisit = c(""),
                            paramSDSite = 1)
 
 # Set up models ----
