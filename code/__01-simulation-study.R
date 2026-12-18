@@ -28,7 +28,7 @@ library(tidyverse)
 
 
 # EDIT THIS SECTION (this is overwritten when using the HPC) ----
-s <- 4
+s <- 16
 # ---
 
 
@@ -64,9 +64,9 @@ if (s %in% 1:10) spatial <- F
 if (s %in% 11:20) spatial <- T
 
 
-
 set.seed(s)
-
+if (spatial == T) set.seed(s)
+if (spatial == F) set.seed(s - 10) # use same seed as first 10 species, just add spatial effect
 
 # Simulate species ----
 sp <- sim_species(grid.dim = grid.dim, 
@@ -111,7 +111,7 @@ count_dat1a <- sim_surveydat(true = sp,
 ### count 1 visit ----
 count_dat1b <- sim_surveydat(true = sp,
                              survey.type = "count",
-                             method = "random",
+                             method = "regular",
                              nsite = nsite,
                              nvisit = 1,
                              nvisit.sd = 0,
@@ -124,7 +124,7 @@ count_dat1b <- sim_surveydat(true = sp,
 ### count many visits - no covs ----
 count_dat2a <- sim_surveydat(true = sp,
                              survey.type = "count",
-                             method = "random",
+                             method = "regular",
                              nsite = nsite,
                              nvisit = nvisit,
                              nvisit.sd = 0,
@@ -136,7 +136,7 @@ count_dat2a <- sim_surveydat(true = sp,
 ### count many visits ----
 count_dat2b <- sim_surveydat(true = sp,
                              survey.type = "count",
-                             method = "random",
+                             method = "regular",
                              nsite = nsite,
                              nvisit = nvisit,
                              nvisit.sd = 0,
@@ -530,7 +530,7 @@ for (mod in 1:11) {
                           effort = FALSE)
   
   # fit model
-  iter   <- 500000
+  iter   <- 100000
   thin   <- 5
   burnin <- floor(iter * 0.75)
   

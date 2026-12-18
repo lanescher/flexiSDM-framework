@@ -6,7 +6,7 @@
 #SBATCH --cpus-per-task=3
 #SBATCH --mem-per-cpu=30000
 #SBATCH --hint=nomultithread
-#SBATCH --time=00-12:00:00
+#SBATCH --time=00-6:00:00
 #SBATCH --partition=cpu
 #SBATCH --account=eesc
 #SBATCH --mail-type=ARRAY_TASKS,FAIL,END
