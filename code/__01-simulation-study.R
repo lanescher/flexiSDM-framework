@@ -64,9 +64,8 @@ if (s %in% 1:10) spatial <- F
 if (s %in% 11:20) spatial <- T
 
 
-set.seed(s)
-if (spatial == T) set.seed(s)
-if (spatial == F) set.seed(s - 10) # use same seed as first 10 species, just add spatial effect
+if (spatial == F) set.seed(s)
+if (spatial == T) set.seed(s - 10) # use same seed as first 10 species, just add spatial effect
 
 # Simulate species ----
 sp <- sim_species(grid.dim = grid.dim, 
@@ -87,6 +86,8 @@ meanint <- mean(sp$true$intensity)
 # Simulate data ----
 
 ### PO data ----
+cell.area <- 1/meanint # when mean intensity is really high, cell.area needs to be small to prevent a huge number of PO records from being created
+
 po_dat <- sim_POdat(true = sp, 
                     shape = shape,
                     link = "log",
@@ -94,7 +95,8 @@ po_dat <- sim_POdat(true = sp,
                     covCorGroup = c("A"),
                     covType = c("spatial"),
                     covNoise = c(NA),
-                    paramSD = 1)
+                    paramSD = 1,
+                    cell.area = cell.area)
 
 ### count 1 visit - no covs ----
 count_dat1a <- sim_surveydat(true = sp,
